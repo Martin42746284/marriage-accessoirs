@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
         saveCart();
         updateCartUI();
         showCartNotification(product.name);
+        attachCheckoutEvent();
         
         // Animation du bouton
         const btn = document.querySelector(`[data-product-id="${product.id}"] .add-to-cart`);
@@ -160,56 +161,106 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // ============================================
-    // ATTACHER LES ÉVÉNEMENTS DU PANIER
+    // ACTION DU BOUTON COMMANDER
     // ============================================
-    
-    function attachCartEvents() {
-        // Boutons de suppression
-        document.querySelectorAll('.remove-item').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const productId = parseInt(btn.dataset.id);
-                removeFromCart(productId);
-            });
-        });
-        
-        // Boutons de quantité
-        document.querySelectorAll('.qty-btn.minus').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const productId = parseInt(btn.dataset.id);
-                const item = cart.find(i => i.id === productId);
-                if (item) {
-                    updateQuantity(productId, item.quantity - 1);
-                }
-            });
-        });
-        
-        document.querySelectorAll('.qty-btn.plus').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const productId = parseInt(btn.dataset.id);
-                const item = cart.find(i => i.id === productId);
-                if (item) {
-                    updateQuantity(productId, item.quantity + 1);
-                }
-            });
+
+    function attachCheckoutEvent() {
+        const checkoutBtn = document.getElementById('btn-commande');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartOverlay = document.getElementById('cart-overlay');
+
+        if (!checkoutBtn) {
+            console.warn('⚠️ Bouton Commander introuvable');
+            return;
+        }
+
+        checkoutBtn.addEventListener('click', () => {
+
+            if (!cart || cart.length === 0) {
+                alert('Votre panier est vide. Ajoutez des articles avant de commander.');
+                return;
+            }
+
+            alert('Merci pour votre commande ! Nous vous contacterons bientôt pour les détails de livraison.');
+
+            cart = [];
+            saveCart();
+            updateCartUI();
+
+            if (cartSidebar) cartSidebar.classList.remove('active');
+            if (cartOverlay) cartOverlay.classList.remove('active');
         });
 
-        //Action du bouton commander
-        const checkoutBtn = document.getElementById('cart-sidebar');
+        console.log('🟢 checkout attaché');
+    }
+
+    // ============================================
+    // ATTACHER LES ÉVÉNEMENTS DU PANIER
+    // ============================================
+
+    function attachCartEvents() {
+
+        // ===============================
+        // Suppression d’un article
+        // ===============================
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.onclick = () => {
+                const productId = parseInt(btn.dataset.id);
+                removeFromCart(productId);
+            };
+        });
+
+        // ===============================
+        // Diminuer quantité
+        // ===============================
+        document.querySelectorAll('.qty-btn.minus').forEach(btn => {
+            btn.onclick = () => {
+                const productId = parseInt(btn.dataset.id);
+                const item = cart.find(i => i.id === productId);
+                if (item) updateQuantity(productId, item.quantity - 1);
+            };
+        });
+
+        // ===============================
+        // Augmenter quantité
+        // ===============================
+        document.querySelectorAll('.qty-btn.plus').forEach(btn => {
+            btn.onclick = () => {
+                const productId = parseInt(btn.dataset.id);
+                const item = cart.find(i => i.id === productId);
+                if (item) updateQuantity(productId, item.quantity + 1);
+            };
+        });
+
+        // ===============================
+        // 🛒 Bouton COMMANDER
+        // ===============================
+        const checkoutBtn = document.getElementById('btn-commande');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartOverlay = document.getElementById('cart-overlay');
+
         if (checkoutBtn) {
-            checkoutBtn.addEventListener('click', () => {
-                if (cart.length === 0) {
+            checkoutBtn.onclick = () => {
+
+                if (!cart || cart.length === 0) {
                     alert('Votre panier est vide. Ajoutez des articles avant de commander.');
-                } else {
-                    // Rediriger vers la page de paiement ou afficher un message
-                    alert('Merci pour votre commande! Nous vous contacterons bientôt pour les détails de livraison.');
-                    // Vider le panier après la commande
-                    cart = [];
-                    saveCart();
-                    updateCartUI();
+                    return;
                 }
-            });
+
+                alert('Merci pour votre commande ! Nous vous contacterons bientôt pour les détails de livraison.');
+
+                // Vider le panier
+                cart = [];
+                saveCart();
+                updateCartUI();
+
+                // Fermer le panier (safe)
+                if (cartSidebar) cartSidebar.classList.remove('active');
+                if (cartOverlay) cartOverlay.classList.remove('active');
+            };
         }
     }
+
     
     // ============================================
     // METTRE À JOUR LE TOTAL DU PANIER
