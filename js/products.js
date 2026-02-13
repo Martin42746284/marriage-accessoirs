@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
     categoryFilters.forEach(filter => {
         filter.addEventListener('change', (e) => {
             currentFilters.category = e.target.value;
-            applyFilters();
+            applyFilters();p
         });
     });
     

@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
             cartItemsContainer.innerHTML = `
                 <div style="text-align: center; padding: 3rem 1rem; color: #7a7a7a;">
                     <i class="fas fa-shopping-bag" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                    <p>Votre panier est vide</p>
+                    <p>Votre panie.r est vide</p>
                 </div>
             `;
             return;
@@ -139,9 +139,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         <h4 class="cart-item-name">${item.name}</h4>
                         <p class="cart-item-price">${formattedPrice} Ar</p>
                         <div class="quantity-controls">
-                            <button class="qty-btn minus" data-id="${item.id}">
+                            <butt.on class="qty-btn minus" data-id="${item.id}">
                                 <i class="fas fa-minus"></i>
-                            </button>
+                            </butt.on>
                             <span class="quantity">${item.quantity}</span>
                             <button class="qty-btn plus" data-id="${item.id}">
                                 <i class="fas fa-plus"></i>
@@ -192,6 +192,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
+
+        //Action du bouton commander
+        const checkoutBtn = document.getElementById('cart-sidebar');
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', () => {
+                if (cart.length === 0) {
+                    alert('Votre panier est vide. Ajoutez des articles avant de commander.');
+                } else {
+                    // Rediriger vers la page de paiement ou afficher un message
+                    alert('Merci pour votre commande! Nous vous contacterons bientôt pour les détails de livraison.');
+                    // Vider le panier après la commande
+                    cart = [];
+                    saveCart();
+                    updateCartUI();
+                }
+            });
+        }
     }
     
     // ============================================
